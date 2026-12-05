@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CivicAI — AI-Powered Civic Problem Reporter</title>
+  <meta name="description" content="Report civic problems like garbage, potholes, broken streetlights, and water leakage using AI. Upload a photo and let our AI detect and report the issue automatically." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body>
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-icon">🏙️</span>
+      <span class="logo-text">Civic<span class="accent">AI</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="nav-link active">Report Issue</a>
+      <a href="/dashboard" class="nav-link">Dashboard</a>
+    </div>
+    <a href="/dashboard" class="btn btn-outline btn-sm">View Dashboard →</a>
+  </div>
+</nav>
+
+<!-- ═══ HERO ═══ -->
+<section class="hero">
+  <div class="hero-bg">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+    <div class="grid-lines"></div>
+  </div>
+  <div class="hero-content">
+    <div class="badge-pill">
+      <span class="pulse-dot"></span> AI-Powered • Real-time Detection
+    </div>
+    <h1 class="hero-title">
+      Report Civic Issues<br/>
+      <span class="gradient-text">Instantly with AI</span>
+    </h1>
+    <p class="hero-subtitle">
+      Upload a photo — our AI automatically detects garbage, potholes, broken streetlights,
+      water leakage &amp; more. Generate a structured complaint in seconds.
+    </p>
+    <div class="issue-chips">
+      <span class="chip">🗑️ Garbage</span>
+      <span class="chip">🕳️ Pothole</span>
+      <span class="chip">💡 Broken Light</span>
+      <span class="chip">💧 Water Leak</span>
+      <span class="chip">🛣️ Damaged Road</span>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ MAIN FLOW ═══ -->
+<main class="main-container" id="main">
+
+  <!-- STEP 1: Upload -->
+  <div class="flow-card" id="step-upload">
+    <div class="step-header">
+      <div class="step-number">01</div>
+      <div>
+        <h2 class="step-title">Upload Photo</h2>
+        <p class="step-desc">Take or upload a clear photo of the civic problem</p>
+      </div>
+    </div>
+
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="imageInput" accept="image/*" hidden />
+      <div class="upload-icon-wrap">
+        <div class="upload-icon">📸</div>
+        <div class="upload-rings"></div>
+      </div>
+      <p class="upload-title">Drag &amp; Drop your photo here</p>
+      <p class="upload-sub">or <button class="link-btn" onclick="document.getElementById('imageInput').click()">browse files</button></p>
+      <p class="upload-hint">PNG, JPG, JPEG, WEBP up to 16MB</p>
+    </div>
+
+    <!-- Preview -->
+    <div class="image-preview-wrap hidden" id="previewWrap">
+      <img id="imagePreview" src="" alt="Uploaded civic issue" class="preview-img" />
+      <div class="preview-overlay">
+        <button class="btn btn-ghost btn-sm" onclick="resetUpload()">🔄 Change Photo</button>
+      </div>
+    </div>
+
+    <!-- GPS Location -->
+    <div class="location-bar" id="locationBar">
+      <div class="location-left">
+        <span class="loc-icon">📍</span>
+        <span id="locationText">Click to detect your location</span>
+      </div>
+      <button class="btn btn-outline btn-sm" id="gpsBtn" onclick="getLocation()">Get GPS</button>
+    </div>
+    <input type="hidden" id="latInput" />
+    <input type="hidden" id="lngInput" />
+
+    <!-- Analyze Button -->
+    <button class="btn btn-primary btn-full" id="analyzeBtn" onclick="analyzeImage()" disabled>
+      <span class="btn-icon">🤖</span>
+      <span>Analyze with AI</span>
+    </button>
+  </div>
+
+  <!-- STEP 2: AI Results (hidden initially) -->
+  <div class="flow-card hidden" id="step-result">
+    <div class="step-header">
+      <div class="step-number ai-num">AI</div>
+      <div>
+        <h2 class="step-title">AI Detection Result</h2>
+        <p class="step-desc">Problem identified and analyzed</p>
+      </div>
+    </div>
+
+    <!-- Scan Animation -->
+    <div class="scan-container" id="scanContainer">
+      <img id="scanImage" src="" alt="Analyzing..." class="scan-img" />
+      <div class="scan-line hidden" id="scanLine"></div>
+      <div class="scan-overlay hidden" id="scanOverlay"></div>
+      <div class="detection-badge hidden" id="detectionBadge"></div>
+    </div>
+
+    <!-- AI Result Cards -->
+    <div class="ai-results" id="aiResults">
+      <div class="result-grid">
+        <div class="result-card">
+          <div class="result-label">Problem Type</div>
+          <div class="result-value" id="resProblem">—</div>
+        </div>
+        <div class="result-card severity-card">
+          <div class="result-label">Severity</div>
+          <div class="result-value" id="resSeverity">—</div>
+        </div>
+        <div class="result-card">
+          <div class="result-label">Department</div>
+          <div class="result-value" id="resDept">—</div>
+        </div>
+        <div class="result-card">
+          <div class="result-label">Est. Resolution</div>
+          <div class="result-value" id="resETA">—</div>
+        </div>
+      </div>
+      <div class="result-description" id="resDesc"></div>
+      <div class="confidence-bar-wrap">
+        <div class="confidence-label">AI Confidence: <span id="confValue">0</span>%</div>
+        <div class="confidence-track">
+          <div class="confidence-fill" id="confidenceFill"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- STEP 3: Complaint Form -->
+  <div class="flow-card hidden" id="step-form">
+    <div class="step-header">
+      <div class="step-number">03</div>
+      <div>
+        <h2 class="step-title">Structured Complaint</h2>
+        <p class="step-desc">Review and submit your complaint</p>
+      </div>
+    </div>
+
+    <form id="complaintForm" onsubmit="submitComplaint(event)">
+      <div class="form-grid">
+        <div class="form-group span-2">
+          <label class="form-label">Problem Type <span class="req">*</span></label>
+          <select class="form-input" id="formProblem" required>
+            <option value="">Select problem type</option>
+            <option value="Garbage accumulation">🗑️ Garbage accumulation</option>
+            <option value="Pothole">🕳️ Pothole</option>
+            <option value="Broken streetlight">💡 Broken streetlight</option>
+            <option value="Water leakage">💧 Water leakage</option>
+            <option value="Damaged road">🛣️ Damaged road</option>
+            <option value="Other civic issue">⚠️ Other civic issue</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Severity Level <span class="req">*</span></label>
+          <select class="form-input" id="formSeverity" required>
+            <option value="Low">🟢 Low</option>
+            <option value="Medium">🟡 Medium</option>
+            <option value="High">🟠 High</option>
+            <option value="Critical">🔴 Critical</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Department</label>
+          <input type="text" class="form-input" id="formDept" placeholder="Responsible department" />
+        </div>
+
+        <div class="form-group span-2">
+          <label class="form-label">Location / Address</label>
+          <input type="text" class="form-input" id="formAddress" placeholder="Enter street address or landmark" />
+        </div>
+
+        <div class="form-group span-2">
+          <label class="form-label">Description <span class="req">*</span></label>
+          <textarea class="form-input form-textarea" id="formDesc" rows="4" placeholder="Describe the issue..." required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Your Name</label>
+          <input type="text" class="form-input" id="formName" placeholder="Anonymous" />
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Phone (optional)</label>
+          <input type="tel" class="form-input" id="formPhone" placeholder="+91 XXXXX XXXXX" />
+        </div>
+      </div>
+
+      <!-- Complaint Preview Card -->
+      <div class="complaint-preview">
+        <div class="preview-header">
+          <span class="preview-label">COMPLAINT PREVIEW</span>
+          <span class="status-badge status-reported">● Reported</span>
+        </div>
+        <div class="preview-body">
+          <div class="preview-row"><span>Problem:</span><strong id="prevProblem">—</strong></div>
+          <div class="preview-row"><span>Location:</span><strong id="prevLocation">—</strong></div>
+          <div class="preview-row"><span>Severity:</span><strong id="prevSeverity">—</strong></div>
+          <div class="preview-row"><span>Status:</span><strong>Reported (pending)</strong></div>
+          <div class="preview-row"><span>Image:</span><strong>📎 Attached</strong></div>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-full" id="submitBtn">
+        <span class="btn-icon">📨</span>
+        <span>Submit Complaint</span>
+      </button>
+    </form>
+  </div>
+
+  <!-- Success Screen -->
+  <div class="flow-card hidden" id="step-success">
+    <div class="success-animation">
+      <div class="success-circle">
+        <span class="success-check">✓</span>
+      </div>
+    </div>
+    <h2 class="success-title">Complaint Submitted!</h2>
+    <p class="success-sub">Your civic complaint has been registered successfully.</p>
+    <div class="complaint-id-box">
+      <span class="id-label">Complaint ID</span>
+      <span class="id-value" id="complaintIdDisplay">—</span>
+    </div>
+    <div class="success-actions">
+      <a href="/dashboard" class="btn btn-primary">📊 View Dashboard</a>
+      <button class="btn btn-outline" onclick="resetAll()">📸 Report Another</button>
+    </div>
+  </div>
+
+</main>
+
+<!-- ═══ HOW IT WORKS ═══ -->
+<section class="how-section">
+  <div class="section-inner">
+    <div class="section-badge">Simple 3-Step Process</div>
+    <h2 class="section-title">How CivicAI Works</h2>
+    <div class="steps-grid">
+      <div class="how-card">
+        <div class="how-icon">📸</div>
+        <h3>1. Upload Photo</h3>
+        <p>Take or upload a photo of any civic problem in your area</p>
+      </div>
+      <div class="how-arrow">→</div>
+      <div class="how-card">
+        <div class="how-icon">🤖</div>
+        <h3>2. AI Analyzes</h3>
+        <p>Gemini AI instantly detects the problem type and severity</p>
+      </div>
+      <div class="how-arrow">→</div>
+      <div class="how-card">
+        <div class="how-icon">📋</div>
+        <h3>3. Track Progress</h3>
+        <p>Submit complaint and track it from Reported → Resolved</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Loading Overlay -->
+<div class="loading-overlay hidden" id="loadingOverlay">
+  <div class="loading-box">
+    <div class="loader-rings">
+      <div class="ring"></div>
+      <div class="ring"></div>
+      <div class="ring"></div>
+    </div>
+    <p class="loading-text" id="loadingText">Analyzing image with AI...</p>
+    <p class="loading-sub">Please wait a moment</p>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast hidden" id="toast"></div>
+
+<script src="/static/js/main.js"></script>
+</body>
+</html>

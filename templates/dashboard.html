@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard — CivicAI Complaint Tracker</title>
+  <meta name="description" content="Track all civic complaints from Reported to Resolved. View status updates, filter by issue type, and manage civic problem resolution." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/css/style.css" />
+</head>
+<body class="dash-body">
+
+<!-- ═══ NAVBAR ═══ -->
+<nav class="navbar" id="navbar">
+  <div class="nav-inner">
+    <a href="/" class="logo">
+      <span class="logo-icon">🏙️</span>
+      <span class="logo-text">Civic<span class="accent">AI</span></span>
+    </a>
+    <div class="nav-links">
+      <a href="/" class="nav-link">Report Issue</a>
+      <a href="/dashboard" class="nav-link active">Dashboard</a>
+    </div>
+    <a href="/" class="btn btn-primary btn-sm">+ Report Issue</a>
+  </div>
+</nav>
+
+<!-- ═══ DASHBOARD HEADER ═══ -->
+<div class="dash-header">
+  <div class="dash-header-inner">
+    <div>
+      <h1 class="dash-title">Complaint Dashboard</h1>
+      <p class="dash-sub">Track civic issues from report to resolution</p>
+    </div>
+    <button class="btn btn-outline btn-sm" onclick="loadDashboard()">🔄 Refresh</button>
+  </div>
+</div>
+
+<!-- ═══ STATS ROW ═══ -->
+<div class="stats-section">
+  <div class="stats-grid">
+    <div class="stat-card stat-total">
+      <div class="stat-icon">📊</div>
+      <div class="stat-body">
+        <div class="stat-num" id="statTotal">0</div>
+        <div class="stat-label">Total Complaints</div>
+      </div>
+    </div>
+    <div class="stat-card stat-reported">
+      <div class="stat-icon">📌</div>
+      <div class="stat-body">
+        <div class="stat-num" id="statReported">0</div>
+        <div class="stat-label">Reported</div>
+      </div>
+    </div>
+    <div class="stat-card stat-assigned">
+      <div class="stat-icon">👷</div>
+      <div class="stat-body">
+        <div class="stat-num" id="statAssigned">0</div>
+        <div class="stat-label">Assigned</div>
+      </div>
+    </div>
+    <div class="stat-card stat-progress">
+      <div class="stat-icon">⚙️</div>
+      <div class="stat-body">
+        <div class="stat-num" id="statProgress">0</div>
+        <div class="stat-label">In Progress</div>
+      </div>
+    </div>
+    <div class="stat-card stat-resolved">
+      <div class="stat-icon">✅</div>
+      <div class="stat-body">
+        <div class="stat-num" id="statResolved">0</div>
+        <div class="stat-label">Resolved</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FILTERS ═══ -->
+<div class="filter-bar">
+  <div class="filter-inner">
+    <div class="filter-tabs" id="filterTabs">
+      <button class="filter-tab active" data-status="all" onclick="filterByStatus('all', this)">All</button>
+      <button class="filter-tab" data-status="Reported" onclick="filterByStatus('Reported', this)">📌 Reported</button>
+      <button class="filter-tab" data-status="Assigned" onclick="filterByStatus('Assigned', this)">👷 Assigned</button>
+      <button class="filter-tab" data-status="In Progress" onclick="filterByStatus('In Progress', this)">⚙️ In Progress</button>
+      <button class="filter-tab" data-status="Resolved" onclick="filterByStatus('Resolved', this)">✅ Resolved</button>
+    </div>
+    <div class="search-wrap">
+      <input type="text" class="search-input" id="searchInput" placeholder="🔍 Search complaints..." oninput="filterComplaints()" />
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KANBAN / PIPELINE VIEW ═══ -->
+<div class="pipeline-view">
+  <div class="pipeline-inner">
+    <div class="pipeline-stages">
+      <div class="pipeline-stage">
+        <div class="stage-header stage-reported">
+          <span>📌 Reported</span>
+          <span class="stage-count" id="kanban-count-Reported">0</span>
+        </div>
+        <div class="stage-cards" id="kanban-Reported"></div>
+      </div>
+      <div class="pipeline-stage">
+        <div class="stage-header stage-assigned">
+          <span>👷 Assigned</span>
+          <span class="stage-count" id="kanban-count-Assigned">0</span>
+        </div>
+        <div class="stage-cards" id="kanban-Assigned"></div>
+      </div>
+      <div class="pipeline-stage">
+        <div class="stage-header stage-inprogress">
+          <span>⚙️ In Progress</span>
+          <span class="stage-count" id="kanban-count-In Progress">0</span>
+        </div>
+        <div class="stage-cards" id="kanban-In Progress"></div>
+      </div>
+      <div class="pipeline-stage">
+        <div class="stage-header stage-resolved">
+          <span>✅ Resolved</span>
+          <span class="stage-count" id="kanban-count-Resolved">0</span>
+        </div>
+        <div class="stage-cards" id="kanban-Resolved"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LIST VIEW ═══ -->
+<div class="list-section hidden" id="listSection">
+  <div class="list-inner">
+    <div class="list-grid" id="complaintsList"></div>
+    <div class="empty-state hidden" id="emptyState">
+      <div class="empty-icon">🏙️</div>
+      <h3>No complaints found</h3>
+      <p>Be the first to report a civic issue!</p>
+      <a href="/" class="btn btn-primary">+ Report Issue</a>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ COMPLAINT DETAIL MODAL ═══ -->
+<div class="modal-backdrop hidden" id="modalBackdrop" onclick="closeModal()">
+  <div class="modal" onclick="event.stopPropagation()" id="complaintModal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-body" id="modalBody">
+      <!-- Filled dynamically -->
+    </div>
+  </div>
+</div>
+
+<!-- Toast -->
+<div class="toast hidden" id="toast"></div>
+
+<script src="/static/js/dashboard.js"></script>
+</body>
+</html>
